@@ -1,0 +1,30 @@
+{
+  "sha256": "9b8210be8a5e8b50258ca495848ff5aff9ce2387ebffadd0d3f7967aa97b3c9e",
+  "title": "जाहीर प्रकटन_21112026",
+  "url": "http://collegecirculars.unipune.ac.in/Important%20Circulars/%E0%A4%9C%E0%A4%BE%E0%A4%B9%E0%A5%80%E0%A4%B0%20%E0%A4%AA%E0%A5%8D%E0%A4%B0%E0%A4%95%E0%A4%9F%E0%A4%A8_21112026.pdf",
+  "labelled": "Labelled by Claude (AI) from the page images on 18 Dec 2026. Needs a human spot-check before results are quoted.",
+  "circular_number": null,
+  "reference_number": "परीक्षा/एस अँड टी/3460",
+  "issued_on": "2026-11-21",
+  "student_relevant": true,
+  "is_fake_warning": true,
+  "supersedes": [],
+  "cites": [],
+  "events": [
+    {
+      "type": "fake_warning",
+      "topic": "exam_schedule",
+      "old_date": null,
+      "new_date": null,
+      "applies_to": [
+        {
+          "programme": null,
+          "branch": null,
+          "pattern": null,
+          "semesters": []
+        }
+      ]
+    }
+  ],
+  "note_en": "Public notice: winter 2026 exams run as per the official timetable; a circular-like paper on media on 20/11/2026 is fake."
+}

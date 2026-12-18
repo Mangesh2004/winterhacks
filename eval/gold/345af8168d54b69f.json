@@ -1,0 +1,30 @@
+{
+  "sha256": "345af8168d54b69f8c2ccc9cf3bfa79d9c4ab953d9abdbab8db5ad6e18690610",
+  "title": "परिपत्रक क्र. ७८३-२०२६ - दिनांक 23 ऑक्टोबर, 2026 रोजीच्या परीक्षांच्या फेर आयोजनाबाबत",
+  "url": "http://collegecirculars.unipune.ac.in/Important%20Circulars/%E0%A4%AA%E0%A4%B0%E0%A4%BF%E0%A4%AA%E0%A4%A4%E0%A5%8D%E0%A4%B0%E0%A4%95%20%E0%A4%95%E0%A5%8D%E0%A4%B0.%20%E0%A5%AD%E0%A5%AE%E0%A5%A9-%E0%A5%A8%E0%A5%A6%E0%A5%A8%E0%A5%AC%20-%20%E0%A4%A6%E0%A4%BF%E0%A4%A8%E0%A4%BE%E0%A4%82%E0%A4%95%2023%20%E0%A4%91%E0%A4%95%E0%A5%8D%E0%A4%9F%E0%A5%8B%E0%A4%AC%E0%A4%B0%2C%202026%20%E0%A4%B0%E0%A5%8B%E0%A4%9C%E0%A5%80%E0%A4%9A%E0%A5%8D%E0%A4%AF%E0%A4%BE%20%E0%A4%AA%E0%A4%B0%E0%A5%80%E0%A4%95%E0%A5%8D%E0%A4%B7%E0%A4%BE%E0%A4%82%E0%A4%9A%E0%A5%8D%E0%A4%AF%E0%A4%BE%20%E0%A4%AB%E0%A5%87%E0%A4%B0%20%E0%A4%86%E0%A4%AF%E0%A5%8B%E0%A4%9C%E0%A4%A8%E0%A4%BE%E0%A4%AC%E0%A4%BE%E0%A4%AC%E0%A4%A4.pdf",
+  "labelled": "Labelled by Claude (AI) from the page images on 18 Dec 2026. Needs a human spot-check before results are quoted.",
+  "circular_number": "783/2026",
+  "reference_number": "परीक्षा/समन्वय/1431",
+  "issued_on": "2026-10-19",
+  "student_relevant": true,
+  "is_fake_warning": false,
+  "supersedes": [],
+  "cites": [],
+  "events": [
+    {
+      "type": "cancelled",
+      "topic": "exam_schedule",
+      "old_date": "2026-10-23",
+      "new_date": null,
+      "applies_to": [
+        {
+          "programme": null,
+          "branch": null,
+          "pattern": null,
+          "semesters": []
+        }
+      ]
+    }
+  ],
+  "note_en": "All university exams on 23.10.2026 cancelled (teachers' and graduates' constituency polling); new date by separate circular."
+}
