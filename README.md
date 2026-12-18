@@ -11,7 +11,37 @@ Built for WeMakeDevs x AWS Builder Center **Winter Hacks 2026**. All work starte
 
 ## Status
 
-Work in progress. Architecture, setup and evaluation results will be added as each part lands.
+- **Working locally:** the map, the forward check, the graph view, and the
+  pipeline code. It runs on 9 real circulars that were labelled by hand.
+- **Not run yet:** extraction with Amazon Bedrock and the AWS deployment.
+  The steps are in [docs/aws-todo.md](docs/aws-todo.md).
+
+## Run it locally
+
+You need Python 3.11+ with [uv](https://docs.astral.sh/uv/) and Node 22.
+
+```powershell
+cd backend; uv venv; uv pip install -e ".[dev]"; uvicorn local_api:app --port 8000
+```
+
+```powershell
+cd web; npm ci; npm run dev
+```
+
+Open http://localhost:5173. Without AWS, the app uses the hand-labelled
+circulars in `eval/gold/`.
+
+Tests: `cd backend; pytest -q`. Infrastructure check: `cd infra; npx cdk synth`
+(run `python scripts/build_lambda.py` in `backend/` first).
+
+## How it works
+
+See [docs/design-decisions.md](docs/design-decisions.md). In short:
+
+1. **Code** works out the facts from a graph of circulars.
+2. **AI** writes the "what to do" steps, citing those facts.
+3. **A second AI pass and a code check** reject any step with a date or
+   number not in the cited circulars.
 
 ## Repository layout
 
@@ -21,4 +51,4 @@ Work in progress. Architecture, setup and evaluation results will be added as ea
 | `web/` | Web app |
 | `infra/` | AWS CDK infrastructure as code |
 | `eval/` | Hand-labelled circulars and the accuracy script |
-| `docs/` | Design decisions |
+| `docs/` | Design decisions and AWS setup steps |

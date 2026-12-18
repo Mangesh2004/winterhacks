@@ -48,3 +48,31 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run build
+
+  infra:
+    name: Infra type-check and synth
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build Lambda code
+        working-directory: backend
+        run: python scripts/build_lambda.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: infra/package-lock.json
+      - name: Install
+        working-directory: infra
+        run: npm ci
+      - name: Type-check
+        working-directory: infra
+        run: npx tsc --noEmit
+      - name: Synth (no AWS account needed)
+        working-directory: infra
+        env:
+          CDK_DEFAULT_ACCOUNT: "111111111111"
+        run: npx cdk synth --quiet -c ownerEmail=owner@example.com

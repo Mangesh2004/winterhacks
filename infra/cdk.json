@@ -1,0 +1,8 @@
+{
+  "app": "npx tsx bin/app.ts",
+  "context": {
+    "region": "us-east-1",
+    "ownerEmail": "",
+    "neptune": false
+  }
+}
