@@ -37,3 +37,8 @@ def test_render_pdf_scales_pages_and_keeps_text_layer():
     assert "296/2026" in pages[0].text_layer
     pix = fitz.Pixmap(pages[0].png)
     assert max(pix.width, pix.height) <= MAX_LONG_SIDE_PX + 1
+
+
+def test_filename_without_a_real_year_gets_no_date():
+    items = parse_list('<a href="/x/Letter No. 3492_02120202.pdf">Letter</a>', BASE)
+    assert items[0].listed_date is None

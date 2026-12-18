@@ -6,6 +6,7 @@ Nodes are circulars, events and cohorts. Edges record how they relate:
     (Circular)-[:CITES]->(Circular)
     (Circular)-[:ANNOUNCES]->(Event)
     (Event)-[:APPLIES_TO]->(CohortSpec)
+    (newer:Event)-[:UPDATES]->(older:Event)   e.g. a postponement of a scheduled exam
 
 This in-memory version (networkx) is the reference implementation and the
 fallback. The same nodes and edges are exported for Amazon Neptune Analytics.
@@ -25,6 +26,24 @@ from .schema import Circular, Event
 def recency(c: Circular) -> tuple[date, tuple[int, int]]:
     """Order circulars by issue date, then by serial number within the same day."""
     return (c.issued_on or date.min, circular_sort_key(c.number))
+
+
+def updates(newer: Event, nc: Circular, older: Event, oc: Circular) -> bool:
+    """Does ``newer`` (from circular ``nc``) change the thing ``older`` announced?
+
+    Same topic, compatible session and overlapping cohorts are required. Then
+    either the newer circular names the older one (supersedes or cites it), or
+    the newer event moves the date the older event set or moved.
+    """
+    if newer.topic != older.topic:
+        return False
+    if newer.session and older.session and newer.session != older.session:
+        return False
+    if not any(a.overlaps(b) for a in newer.applies_to for b in older.applies_to):
+        return False
+    if oc.number and (oc.number in nc.supersedes or oc.number in nc.cites):
+        return True
+    return newer.old_date is not None and newer.old_date in {older.new_date, older.old_date}
 
 
 @dataclass
@@ -69,9 +88,9 @@ class CircularGraph:
         self._link_references()
 
     def _link_references(self) -> None:
-        """(Re)draw SUPERSEDES and CITES edges; references can arrive before targets."""
+        """(Re)draw derived edges; references can arrive before their targets."""
         for u, v, k, d in list(self.g.edges(keys=True, data=True)):
-            if d.get("rel") in {"SUPERSEDES", "CITES"}:
+            if d.get("rel") in {"SUPERSEDES", "CITES", "UPDATES"}:
                 self.g.remove_edge(u, v, k)
         for c in self._by_key.values():
             for rel, refs in (("SUPERSEDES", c.supersedes), ("CITES", c.cites)):
@@ -79,6 +98,15 @@ class CircularGraph:
                     target = self._by_number.get(number)
                     if target and target != c.key:
                         self.g.add_edge(f"c:{c.key}", f"c:{target}", rel=rel)
+        events = self.events()
+        for newer, nc in events:
+            for older, oc in events:
+                if (
+                    nc.key != oc.key
+                    and recency(nc) >= recency(oc)
+                    and updates(newer, nc, older, oc)
+                ):
+                    self.g.add_edge(f"e:{newer.id}", f"e:{older.id}", rel="UPDATES")
 
     # ----- lookups --------------------------------------------------------------
     def circulars(self) -> list[Circular]:
@@ -127,6 +155,15 @@ class CircularGraph:
 
     def events(self) -> list[tuple[Event, Circular]]:
         return [(e, c) for c in self._by_key.values() for e in c.events]
+
+    def event_groups(self, event_ids: set[str]) -> list[set[str]]:
+        """Group events that are linked by UPDATES edges (connected components)."""
+        sub = nx.Graph()
+        sub.add_nodes_from(event_ids)
+        for u, v, d in self.g.edges(data=True):
+            if d.get("rel") == "UPDATES" and u[2:] in event_ids and v[2:] in event_ids:
+                sub.add_edge(u[2:], v[2:])
+        return [set(c) for c in nx.connected_components(sub)]
 
     # ----- export ---------------------------------------------------------------
     def to_cytoscape(self, keys: set[str] | None = None) -> dict:

@@ -27,7 +27,7 @@ SOURCES = {
 USER_AGENT = "NoticeMap/0.1 (student hackathon project; public circulars only)"
 POLITE_DELAY_SECONDS = 2.0
 
-_FILENAME_DATE = re.compile(r"(\d{2})(\d{2})(\d{4})")
+_FILENAME_DATE = re.compile(r"(\d{2})(\d{2})(20\d{2})")
 
 
 @dataclass

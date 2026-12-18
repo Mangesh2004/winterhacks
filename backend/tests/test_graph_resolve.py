@@ -68,7 +68,15 @@ def test_same_day_disagreement_is_a_conflict(corpus, priya):
         "297/2026",
         date(2026, 12, 16),
         "Revised B.E. Sem 7 schedule",
-        [ev("297#1", "rescheduled", Topic.EXAM_SCHEDULE, new=date(2027, 1, 8))],
+        [
+            ev(
+                "297#1",
+                "rescheduled",
+                Topic.EXAM_SCHEDULE,
+                old=date(2026, 12, 22),
+                new=date(2027, 1, 8),
+            )
+        ],
     )
     # Same day, both apply, different dates, and neither replaces the other.
     clash.events[0].applies_to = [CohortSpec(programme="BE", pattern="2019", semesters=[7])]
@@ -91,3 +99,53 @@ def test_cytoscape_export_has_supersedes_edge(graph):
     data = graph.to_cytoscape()
     rels = {(e["data"]["source"], e["data"]["target"], e["data"]["rel"]) for e in data["edges"]}
     assert ("c:270-2026", "c:260-2026", "SUPERSEDES") in rels
+
+
+def test_real_cancel_then_reheld_chain_does_not_swallow_other_exams(priya):
+    """Shaped on SPPU circulars 783/2026 and 793/2026 (Oct 2026), plus an unrelated exam."""
+    scheduled = make(
+        "tt-be",
+        "700/2026",
+        date(2026, 10, 1),
+        "Winter 2026 timetable",
+        [ev("tt#1", "scheduled", Topic.EXAM_SCHEDULE, new=date(2026, 10, 23))],
+    )
+    cancelled = make(
+        "783-2026",
+        "783/2026",
+        date(2026, 10, 19),
+        "Exams of 23.10.2026 cancelled; new date by separate circular",
+        [ev("783#1", "cancelled", Topic.EXAM_SCHEDULE, old=date(2026, 10, 23))],
+    )
+    reheld = make(
+        "793-2026",
+        "793/2026",
+        date(2026, 10, 21),
+        "Cancelled exams of 23.10.2026 to be held on 01.11.2026",
+        [
+            ev(
+                "793#1",
+                "rescheduled",
+                Topic.EXAM_SCHEDULE,
+                old=date(2026, 10, 23),
+                new=date(2026, 11, 1),
+            )
+        ],
+        cites=["783/2026"],
+    )
+    other = make(
+        "me-diss",
+        "810/2026",
+        date(2026, 11, 4),
+        "M.E. dissertation exam, winter 2026",
+        [ev("me#1", "scheduled", Topic.EXAM_SCHEDULE, new=date(2026, 12, 10))],
+    )
+    g = CircularGraph([scheduled, cancelled, reheld, other])
+    m = resolve_for_cohort(g, priya, today=date(2026, 10, 25))
+    exams = [i for i in m.items if i.topic == Topic.EXAM_SCHEDULE]
+    by_current = {i.current[0].circular.number: i for i in exams}
+    assert set(by_current) == {"793/2026", "810/2026"}
+    chain = [s.circular.number for s in by_current["793/2026"].history]
+    assert chain == ["700/2026", "783/2026"]
+    assert by_current["793/2026"].current[0].event.new_date == date(2026, 11, 1)
+    assert by_current["810/2026"].history == []
