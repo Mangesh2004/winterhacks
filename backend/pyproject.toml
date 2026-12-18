@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "notice-map"
+version = "0.1.0"
+description = "Unofficial map of what SPPU's official circulars change for a student's course, with a check for WhatsApp forwards."
+requires-python = ">=3.11"
+dependencies = [
+  "pydantic>=2.7",
+  "networkx>=3.3",
+  "rapidfuzz>=3.9",
+  "pymupdf>=1.24",
+  "boto3>=1.35",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.2",
+  "ruff>=0.6",
+  "fastapi>=0.115",
+  "uvicorn>=0.30",
+  "python-multipart>=0.0.9",
+  "beautifulsoup4>=4.12",
+  "httpx>=0.27",
+]
+
+[tool.setuptools.packages.find]
+include = ["notice_map*", "handlers*"]
+
+[tool.setuptools.package-data]
+notice_map = ["prompts/*.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
