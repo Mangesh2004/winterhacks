@@ -112,6 +112,13 @@ class CircularGraph:
     def circulars(self) -> list[Circular]:
         return list(self._by_key.values())
 
+    def as_of(self, day: date) -> CircularGraph:
+        """The graph as a student would have seen it on ``day``: later circulars removed."""
+        kept = [c for c in self._by_key.values() if c.issued_on is None or c.issued_on <= day]
+        if len(kept) == len(self._by_key):
+            return self
+        return CircularGraph(kept)
+
     def get(self, key: str) -> Circular | None:
         return self._by_key.get(key)
 

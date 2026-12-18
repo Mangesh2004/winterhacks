@@ -24,6 +24,16 @@ from .graph import CircularGraph
 from .schema import Circular, Event
 
 NUMBER_CONFIDENCE_FLOOR = 0.8
+_TOPIC = {
+    "exam_schedule": "exam",
+    "exam_form": "exam form",
+    "result": "result",
+    "revaluation": "revaluation",
+    "hall_ticket": "hall ticket",
+    "admission": "admission",
+    "holiday": "holiday",
+    "other": "notice",
+}
 SUBJECT_SIMILARITY_FLOOR = 70
 
 
@@ -63,23 +73,24 @@ def _same_event(a: Event, b: Event) -> bool:
 
 def compare(forward: Circular, official: Circular) -> list[FieldDiff]:
     """Field-by-field differences between a forward and the official circular."""
+    # Only material facts count: dates and actions. Subject wording is not
+    # compared, because a genuine forward may be retyped, translated or cropped.
     diffs: list[FieldDiff] = []
     if forward.issued_on and official.issued_on and forward.issued_on != official.issued_on:
         diffs.append(FieldDiff("circular date", _fmt(forward.issued_on), _fmt(official.issued_on)))
-    similarity = fuzz.token_set_ratio(forward.subject.lower(), official.subject.lower())
-    if similarity < SUBJECT_SIMILARITY_FLOOR:
-        diffs.append(FieldDiff("subject", forward.subject, official.subject))
     for fe in forward.events:
         match = next((oe for oe in official.events if _same_event(fe, oe)), None)
         if match is None:
             diffs.append(FieldDiff(f"claim: {fe.description}", fe.description, None))
             continue
         if fe.type != match.type:
-            diffs.append(FieldDiff(f"{fe.topic} action", str(fe.type), str(match.type)))
+            diffs.append(FieldDiff(f"{_TOPIC[fe.topic]} action", str(fe.type), str(match.type)))
         if fe.new_date and match.new_date and fe.new_date != match.new_date:
-            diffs.append(FieldDiff(f"{fe.topic} date", _fmt(fe.new_date), _fmt(match.new_date)))
+            diffs.append(
+                FieldDiff(f"{_TOPIC[fe.topic]} date", _fmt(fe.new_date), _fmt(match.new_date))
+            )
         elif fe.new_date and not match.new_date:
-            diffs.append(FieldDiff(f"{fe.topic} date", _fmt(fe.new_date), None))
+            diffs.append(FieldDiff(f"{_TOPIC[fe.topic]} date", _fmt(fe.new_date), None))
     return diffs
 
 

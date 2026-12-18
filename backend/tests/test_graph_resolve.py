@@ -141,7 +141,7 @@ def test_real_cancel_then_reheld_chain_does_not_swallow_other_exams(priya):
         [ev("me#1", "scheduled", Topic.EXAM_SCHEDULE, new=date(2026, 12, 10))],
     )
     g = CircularGraph([scheduled, cancelled, reheld, other])
-    m = resolve_for_cohort(g, priya, today=date(2026, 10, 25))
+    m = resolve_for_cohort(g, priya, today=date(2026, 11, 5))
     exams = [i for i in m.items if i.topic == Topic.EXAM_SCHEDULE]
     by_current = {i.current[0].circular.number: i for i in exams}
     assert set(by_current) == {"793/2026", "810/2026"}
@@ -149,3 +149,14 @@ def test_real_cancel_then_reheld_chain_does_not_swallow_other_exams(priya):
     assert chain == ["700/2026", "783/2026"]
     assert by_current["793/2026"].current[0].event.new_date == date(2026, 11, 1)
     assert by_current["810/2026"].history == []
+
+
+def test_map_as_of_a_past_date_ignores_later_circulars(graph, priya):
+    m = resolve_for_cohort(graph, priya, today=date(2026, 11, 22))
+    exams = next(i for i in m.items if i.topic == Topic.EXAM_SCHEDULE)
+    # 296/2026 (16 Dec) did not exist yet, so the original 22 Dec date stands.
+    assert [s.circular.number for s in exams.current] == ["250/2026"]
+    assert exams.current[0].event.new_date == date(2026, 12, 22)
+    assert [s.event.id for s in m.fake_warnings] == ["fake#1"]
+    early = resolve_for_cohort(graph, priya, today=date(2026, 11, 15))
+    assert early.fake_warnings == []
