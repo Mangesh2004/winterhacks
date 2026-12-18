@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+*.egg-info/
+
+# Node
+node_modules/
+dist/
+cdk.out/
+
+# Data: public SPPU PDFs and rendered pages are downloaded by script, not committed
+data/raw/
+data/pages/
+data/extracted/
+
+# Local secrets and env
+.env
+*.local
