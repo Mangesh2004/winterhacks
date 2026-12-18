@@ -34,6 +34,8 @@ notice_map = ["prompts/*.md"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# A project-local temp folder: some Windows setups block the default one.
+addopts = "--basetemp=.pytest_tmp"
 
 [tool.ruff]
 line-length = 100
