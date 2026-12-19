@@ -18,3 +18,7 @@ data/extracted/
 # Local secrets and env
 .env
 *.local
+
+# pytest temp folders
+.pytest_tmp/
+backend/build/
