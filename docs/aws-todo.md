@@ -21,13 +21,25 @@ do not use cross-Region inference profiles.
 
 ## 3. Local credentials
 
+AWS CLI 2.32 or newer can reuse your browser console login (no access keys):
+
 ```powershell
-aws configure sso
+winget upgrade Amazon.AWSCLI
 ```
 
 ```powershell
-aws sts get-caller-identity
+aws login --profile noticemap
 ```
+
+```powershell
+aws sts get-caller-identity --profile noticemap
+```
+
+Then set `$env:AWS_PROFILE = "noticemap"` in each terminal you use. Python needs
+`botocore[crt]` for this login (included in the dev extras).
+
+A brand-new account may first show "Your account is currently being verified"
+on Bedrock calls; it usually clears within 2 hours.
 
 ## 4. Phase 0: test extraction on 5 real circulars (cost: a few cents)
 
