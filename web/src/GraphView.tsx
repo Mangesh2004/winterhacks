@@ -2,13 +2,19 @@ import { useEffect, useRef } from 'react'
 import cytoscape from 'cytoscape'
 import type { GraphData } from './api'
 
-const COLORS: Record<string, string> = { Circular: '#1f6feb', Event: '#d4a72c', Cohort: '#8b949e' }
-const EDGE_COLORS: Record<string, string> = {
-  SUPERSEDES: '#cf222e',
-  UPDATES: '#cf222e',
-  CITES: '#8250df',
-  ANNOUNCES: '#57606a',
-  APPLIES_TO: '#afb8c1',
+// Colours match the register's inks (see index.css).
+const INK = '#1d1b16'
+const NODE: Record<string, { color: string; shape: cytoscape.Css.NodeShape; size: number }> = {
+  Circular: { color: INK, shape: 'round-rectangle', size: 22 },
+  Event: { color: '#9a5b06', shape: 'ellipse', size: 14 },
+  Cohort: { color: '#23417a', shape: 'diamond', size: 16 },
+}
+const EDGE: Record<string, string> = {
+  SUPERSEDES: '#b42318',
+  UPDATES: '#b42318',
+  CITES: '#23417a',
+  ANNOUNCES: '#8a816c',
+  APPLIES_TO: '#c9b99a',
 }
 
 export function GraphView({ data }: { data: GraphData }) {
@@ -19,31 +25,36 @@ export function GraphView({ data }: { data: GraphData }) {
     const cy = cytoscape({
       container: ref.current,
       elements: [...data.nodes, ...data.edges],
-      layout: { name: 'cose', animate: false, padding: 20 },
+      layout: { name: 'cose', animate: false, padding: 24, nodeRepulsion: () => 9000 },
+      wheelSensitivity: 0.2,
       style: [
         {
           selector: 'node',
           style: {
             label: 'data(label)',
-            'font-size': 9,
+            'font-family': 'Courier Prime, monospace',
+            'font-size': 10,
+            color: INK,
             'text-wrap': 'wrap',
-            'text-max-width': '90px',
-            'background-color': (n: cytoscape.NodeSingular) => COLORS[n.data('kind')] ?? '#999',
-            width: 18,
-            height: 18,
+            'text-max-width': '110px',
+            'text-valign': 'bottom',
+            'text-margin-y': 4,
+            'background-color': (n: cytoscape.NodeSingular) => NODE[n.data('kind')]?.color ?? INK,
+            shape: (n: cytoscape.NodeSingular) => NODE[n.data('kind')]?.shape ?? 'ellipse',
+            width: (n: cytoscape.NodeSingular) => NODE[n.data('kind')]?.size ?? 14,
+            height: (n: cytoscape.NodeSingular) => NODE[n.data('kind')]?.size ?? 14,
           },
         },
         {
           selector: 'edge',
           style: {
-            width: 1.5,
+            width: 1.4,
             'curve-style': 'bezier',
             'target-arrow-shape': 'triangle',
-            'line-color': (e: cytoscape.EdgeSingular) => EDGE_COLORS[e.data('rel')] ?? '#999',
-            'target-arrow-color': (e: cytoscape.EdgeSingular) => EDGE_COLORS[e.data('rel')] ?? '#999',
-            label: 'data(rel)',
-            'font-size': 7,
-            color: '#57606a',
+            'arrow-scale': 0.8,
+            'line-color': (e: cytoscape.EdgeSingular) => EDGE[e.data('rel')] ?? '#999',
+            'target-arrow-color': (e: cytoscape.EdgeSingular) => EDGE[e.data('rel')] ?? '#999',
+            'line-style': (e: cytoscape.EdgeSingular) => (e.data('rel') === 'APPLIES_TO' ? 'dashed' : 'solid'),
           },
         },
       ],
@@ -52,14 +63,15 @@ export function GraphView({ data }: { data: GraphData }) {
   }, [data])
 
   return (
-    <div>
-      <div ref={ref} className="graph" aria-label="Graph of circulars, events and courses" />
-      <p className="legend">
-        <span style={{ color: COLORS.Circular }}>● circular</span>
-        <span style={{ color: COLORS.Event }}>● event</span>
-        <span style={{ color: COLORS.Cohort }}>● course group</span>
-        <span style={{ color: EDGE_COLORS.UPDATES }}>→ updates / supersedes</span>
-      </p>
-    </div>
+    <figure className="graph-figure">
+      <div ref={ref} className="graph" aria-label="Graph of circulars, the changes they announce, and who they apply to" />
+      <figcaption className="legend">
+        <span><i className="key sq" /> circular</span>
+        <span><i className="key dot" /> change it announces</span>
+        <span><i className="key dia" /> course group</span>
+        <span><i className="key line red" /> replaces / updates</span>
+        <span><i className="key line blue" /> cites</span>
+      </figcaption>
+    </figure>
   )
 }

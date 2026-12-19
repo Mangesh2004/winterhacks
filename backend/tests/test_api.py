@@ -77,3 +77,22 @@ def test_gold_conversion_keeps_numbers_and_cites():
     c = circular_from_gold(gold)
     assert c.key == "793-2026" and c.cites == ["783/2026"]
     assert c.events[0].new_date.isoformat() == "2026-11-01"
+
+
+def test_options_come_only_from_stored_circulars(graph):
+    status, body = dispatch("GET", "/api/options", {}, None, Fixed(graph))
+    assert status == 200
+    named = {s.programme for e, _ in graph.events() for s in e.applies_to if s.programme}
+    assert set(body["programmes"]) == named
+    assert "MBA" not in body["programmes"] or "MBA" in named
+    labels = body["labels"]
+    assert labels["topics"]["exam_schedule"] and labels["verdicts"]["edited"]
+    assert set(labels["claim_types"]) <= set(labels["event_types"])
+
+
+def test_register_lists_circulars_newest_first_with_topics(graph):
+    status, body = dispatch("GET", "/api/circulars", {}, None, Fixed(graph))
+    assert status == 200
+    dates = [c["issued_on"] for c in body["circulars"] if c["issued_on"]]
+    assert dates == sorted(dates, reverse=True)
+    assert all("topics" in c and "applies_to_all" in c for c in body["circulars"])

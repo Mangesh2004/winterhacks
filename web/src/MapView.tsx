@@ -1,68 +1,129 @@
-import { formatDate, type CohortMap, type Fact, type MapItem } from './api'
+import { dateParts, formatDate, type CohortMap, type Fact, type Labels, type MapItem, type Status } from './api'
 
-const TOPIC: Record<string, string> = {
-  exam_schedule: 'Exam dates',
-  exam_form: 'Exam forms & applications',
-  result: 'Results',
-  revaluation: 'Revaluation',
-  hall_ticket: 'Hall tickets',
-  admission: 'Admissions',
-  holiday: 'Holidays',
-  other: 'Other notices',
+const TONE: Record<Status, string> = {
+  upcoming: 'green',
+  open: 'green',
+  past: 'faint',
+  closed: 'faint',
+  conflict: 'red',
+  cancelled: 'red',
+  no_date: 'amber',
 }
 
-const STATUS: Record<MapItem['status'], string> = {
-  upcoming: 'Upcoming',
-  past: 'Past',
-  open: 'Open',
-  closed: 'Closed',
-  conflict: 'Circulars disagree',
-  cancelled: 'Cancelled, new date awaited',
-  no_date: 'No date given',
-}
-
-function Source({ f }: { f: Fact }) {
-  const label = f.circular.number ? `Circular ${f.circular.number}` : 'Notice'
+function SourceLine({ f, lead = 'From' }: { f: Fact; lead?: string }) {
+  const name = f.circular.number ? `circular ${f.circular.number}` : 'an unnumbered notice'
   return (
-    <span className="source">
-      {f.circular.source_url ? (
-        <a href={f.circular.source_url} target="_blank" rel="noreferrer">
-          {label}
-        </a>
-      ) : (
-        label
-      )}{' '}
-      · {formatDate(f.circular.issued_on)}
-    </span>
+    <p className="source-line">
+      {lead} <span className="mono">{name}</span>, issued {formatDate(f.circular.issued_on)}
+      {f.circular.source_url && (
+        <>
+          {' · '}
+          <a href={f.circular.source_url} target="_blank" rel="noreferrer">
+            open the PDF
+          </a>
+        </>
+      )}
+    </p>
   )
 }
 
-function FactLine({ f }: { f: Fact }) {
+function Leaf({ iso, struck }: { iso: string; struck?: boolean }) {
+  const p = dateParts(iso)
   return (
-    <div className="fact">
-      <div>
-        <strong>{f.type}</strong>
-        {f.old_date && <> · was {formatDate(f.old_date)}</>}
-        {f.new_date && <> · now <strong>{formatDate(f.new_date)}</strong></>}
-        {f.confidence < 0.8 && <span className="chip warn">low confidence</span>}
-      </div>
-      <div className="desc">{f.description}</div>
-      <Source f={f} />
+    <div className={struck ? 'leaf struck' : 'leaf'} aria-label={formatDate(iso)}>
+      <span className="leaf-month">{p.month}</span>
+      <span className="leaf-day">{p.day}</span>
+      <span className="leaf-year">{p.weekday.slice(0, 3)} · {p.year}</span>
     </div>
   )
 }
 
-export function MapView({ map }: { map: CohortMap }) {
+function FactRow({ f, labels }: { f: Fact; labels: Labels }) {
+  const kind = labels.event_types[f.type] ?? f.type
   return (
-    <section>
+    <div className="fact">
+      {f.new_date ? <Leaf iso={f.new_date} /> : <div className="leaf blank">no date</div>}
+      <div className="fact-text">
+        <p className="fact-kind">
+          {kind}
+          {f.old_date && (
+            <>
+              {' · was '}
+              <s className="mono">{formatDate(f.old_date)}</s>
+            </>
+          )}
+          {f.confidence < 0.8 && <span className="flag">read with low confidence</span>}
+        </p>
+        <p className="fact-desc">{f.description}</p>
+        {f.quote && (
+          <blockquote className="quote" lang="mr">
+            {f.quote}
+          </blockquote>
+        )}
+        <SourceLine f={f} />
+      </div>
+    </div>
+  )
+}
+
+/** How a date moved, oldest circular first, ending with the one in force. */
+function Trail({ item, labels }: { item: MapItem; labels: Labels }) {
+  const steps = [...item.history].sort((a, b) =>
+    (a.circular.issued_on ?? '').localeCompare(b.circular.issued_on ?? ''),
+  )
+  if (steps.length === 0) return null
+  const now = item.current[0]
+  return (
+    <details className="trail">
+      <summary>
+        How this changed <span className="mono">({steps.length + (now ? 1 : 0)} circulars)</span>
+      </summary>
+      <ol>
+        {steps.map((f) => (
+          <li key={f.fact_id}>
+            <span className="mono trail-no">{f.circular.number ?? 'notice'}</span>
+            <span className="trail-when">{formatDate(f.circular.issued_on)}</span>
+            <span className="trail-what">
+              {labels.event_types[f.type] ?? f.type}
+              {f.old_date && <> <s>{formatDate(f.old_date)}</s></>}
+              {f.new_date && <> → {formatDate(f.new_date)}</>}
+            </span>
+            {f.replaced_by?.number && <span className="trail-by">replaced by {f.replaced_by.number}</span>}
+          </li>
+        ))}
+        {now && (
+          <li className="trail-now">
+            <span className="mono trail-no">{now.circular.number ?? 'notice'}</span>
+            <span className="trail-when">{formatDate(now.circular.issued_on)}</span>
+            <span className="trail-what">
+              {labels.event_types[now.type] ?? now.type}
+              {now.old_date && <> <s>{formatDate(now.old_date)}</s></>}
+              {now.new_date && <> → <b>{formatDate(now.new_date)}</b></>}
+            </span>
+            <span className="trail-by in-force">in force</span>
+          </li>
+        )}
+      </ol>
+    </details>
+  )
+}
+
+export function MapView({ map, labels }: { map: CohortMap; labels: Labels }) {
+  return (
+    <div className="map">
       {map.fake_warnings.map((w) => (
-        <div className="banner" key={w.fact_id}>
-          <strong>SPPU warning:</strong> {w.description} <Source f={w} />
-        </div>
+        <aside className="alarm" key={w.fact_id}>
+          <span className="stamp tone-red alarm-stamp">Warning</span>
+          <div>
+            <p className="alarm-title">The university has warned about a fake circular</p>
+            <p>{w.description}</p>
+            <SourceLine f={w} lead="Warning in" />
+          </div>
+        </aside>
       ))}
 
       {map.plan && map.plan.accepted.length > 0 && (
-        <div className="card plan">
+        <section className="todo">
           <h3>What to do</h3>
           <ul>
             {map.plan.accepted.map((a) => (
@@ -70,35 +131,41 @@ export function MapView({ map }: { map: CohortMap }) {
             ))}
           </ul>
           {map.plan.rejected.length > 0 && (
-            <p className="muted">{map.plan.rejected.length} suggestion(s) hidden: could not be verified against the circulars.</p>
+            <p className="quiet">
+              {map.plan.rejected.length} suggestion(s) hidden because they could not be matched to a circular.
+            </p>
           )}
+        </section>
+      )}
+
+      {map.items.length === 0 && (
+        <div className="empty">
+          <p>No circular on file changes anything for this course on this date.</p>
+          <p className="quiet">Check the spelling of the programme, or try another date.</p>
         </div>
       )}
 
-      {map.items.length === 0 && <p className="muted">No circulars found for this course yet.</p>}
-
       {map.items.map((item, i) => (
-        <div className="card" key={`${item.topic}-${i}`}>
-          <div className="card-head">
-            <h3>{TOPIC[item.topic] ?? item.topic}</h3>
-            <span className={`chip ${item.status}`}>{STATUS[item.status]}</span>
-          </div>
+        <article
+          className={`entry tone-${TONE[item.status]}`}
+          key={`${item.topic}-${item.session}-${i}`}
+          style={{ '--i': i } as React.CSSProperties}
+        >
+          <header className="entry-head">
+            <h3>{labels.topics[item.topic] ?? item.topic}</h3>
+            <span className={`stamp small tone-${TONE[item.status]}`}>{labels.statuses[item.status]}</span>
+          </header>
           {item.conflicts.length > 0 && (
-            <p className="warn-text">These circulars disagree. Confirm with your college before acting.</p>
+            <p className="disagree">These circulars say different things. Ask your college before you act.</p>
           )}
-          {[...item.current, ...item.conflicts].map((f) => (
-            <FactLine f={f} key={f.fact_id} />
-          ))}
-          {item.history.length > 0 && (
-            <details>
-              <summary>Earlier circulars ({item.history.length}), now replaced</summary>
-              {item.history.map((f) => (
-                <FactLine f={f} key={f.fact_id} />
-              ))}
-            </details>
-          )}
-        </div>
+          <div className={item.conflicts.length ? 'facts split' : 'facts'}>
+            {[...item.current, ...item.conflicts].map((f) => (
+              <FactRow f={f} labels={labels} key={f.fact_id} />
+            ))}
+          </div>
+          <Trail item={item} labels={labels} />
+        </article>
       ))}
-    </section>
+    </div>
   )
 }

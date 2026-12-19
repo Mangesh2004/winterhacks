@@ -1,3 +1,53 @@
-:root { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1f2328; background: #f6f8fa; }
-body { margin: 0; }
-a { color: #1f6feb; }
+/*
+  Notice Map: the look of a university office register.
+  Paper, ink, ruled lines, typed circular numbers and rubber stamps.
+*/
+:root {
+  --paper: #f2ecdf;
+  --paper-deep: #e8dfcb;
+  --sheet: #fbf8f1;
+  --ink: #1d1b16;
+  --ink-soft: #57503f;
+  --ink-faint: #8a816c;
+  --rule: #c9d3dd;
+  --margin: #c4553f;
+  --red: #b42318;
+  --green: #1e6b45;
+  --amber: #9a5b06;
+  --carbon: #23417a;
+  --shadow: 0 1px 0 rgba(29, 27, 22, 0.06), 0 10px 24px -14px rgba(29, 27, 22, 0.35);
+
+  --serif: 'Young Serif', 'Tiro Devanagari Marathi', Georgia, serif;
+  --sans: 'Mukta', 'Nirmala UI', sans-serif;
+  --mono: 'Courier Prime', 'Courier New', monospace;
+
+  font-family: var(--sans);
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--ink);
+  background-color: var(--paper);
+  -webkit-font-smoothing: antialiased;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.11 0 0 0 0 0.1 0 0 0 0 0.08 0 0 0 0.07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 20% -10%, #faf5ea 0%, transparent 55%),
+    radial-gradient(ellipse at 110% 110%, var(--paper-deep) 0%, transparent 50%);
+  background-attachment: fixed;
+}
+
+a { color: var(--carbon); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+
+::selection { background: #f3d36b; color: var(--ink); }
+
+:focus-visible { outline: 2px dashed var(--carbon); outline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

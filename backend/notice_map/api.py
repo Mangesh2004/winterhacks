@@ -2,7 +2,7 @@
 
 Routes:
     GET  /api/health
-    GET  /api/options                      programmes, patterns, semesters
+    GET  /api/options                      courses named in circulars, plus display labels
     GET  /api/map?programme=&branch=&pattern=&semester=[&today=YYYY-MM-DD]
     GET  /api/circulars
     POST /api/check   JSON: {"number", "issued_on", "subject", "claimed_date", ...}
@@ -23,11 +23,11 @@ from .render import RenderedPage
 from .schema import Cohort
 from .service import (
     check,
-    circular_json,
     cohort_options,
     forward_from_form,
     get_map,
     now_ist,
+    register_entry,
 )
 
 MAX_IMAGE_BYTES = 4 * 1024 * 1024
@@ -76,7 +76,7 @@ def dispatch(
             return 200, {**cohort_options(graph), "data_source": origin}
         if method == "GET" and path == "/api/circulars":
             items = sorted(graph.circulars(), key=lambda c: c.issued_on or date.min, reverse=True)
-            return 200, {"circulars": [circular_json(c) for c in items], "data_source": origin}
+            return 200, {"circulars": [register_entry(c) for c in items], "data_source": origin}
         if method == "GET" and path == "/api/map":
             today = date.fromisoformat(params["today"]) if params.get("today") else now_ist().date()
             return 200, {**get_map(graph, _cohort(params), today, models), "data_source": origin}
