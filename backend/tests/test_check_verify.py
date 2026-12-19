@@ -136,3 +136,21 @@ def test_verify_only_allows_fake_with_official_warning():
     plan = verify_plan([bad, good], FACTS)
     assert plan.accepted == [good]
     assert plan.rejected[0].line == bad
+
+
+def test_reworded_or_translated_subject_alone_is_not_an_edit(graph):
+    f = forward(
+        "296/2026",
+        date(2026, 12, 16),
+        "बी.ई. सत्र ७ परीक्षा पुढे ढकलल्याबाबत",
+        [
+            ev(
+                "f1",
+                EventType.POSTPONED,
+                Topic.EXAM_SCHEDULE,
+                new=date(2027, 1, 5),
+                applies=[BE_2019],
+            )
+        ],
+    )
+    assert check_forward(graph, f, NOW).verdict == Verdict.MATCH

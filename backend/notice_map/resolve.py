@@ -88,6 +88,7 @@ def resolve_for_cohort(graph: CircularGraph, cohort: Cohort, today: date) -> Coh
     replaced: dict[str, Sourced] = {}
     warnings: list[Sourced] = []
 
+    graph = graph.as_of(today)
     for event, circular in graph.events():
         if event.type == EventType.FAKE_WARNING:
             warnings.append(Sourced(event, circular))
