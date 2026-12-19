@@ -89,6 +89,13 @@ class CohortSpec(BaseModel):
             return False
         return True
 
+    def describe(self) -> str:
+        """Who this covers, in words: 'All courses' or 'M.E., 2017 pattern, Sem 3'."""
+        parts = [self.programme, self.branch, f"{self.pattern} pattern" if self.pattern else None]
+        if self.semesters:
+            parts.append("Sem " + ", ".join(str(s) for s in sorted(self.semesters)))
+        return ", ".join(p for p in parts if p) or "All courses"
+
     def key(self) -> str:
         sems = "-".join(str(s) for s in sorted(self.semesters)) or "*"
         return "|".join(

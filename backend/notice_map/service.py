@@ -11,6 +11,7 @@ from zoneinfo import ZoneInfo
 
 from .check import CheckResult, check_forward
 from .graph import CircularGraph
+from .labels import labels
 from .llm import Models
 from .planner import plan_actions
 from .resolve import ResolvedItem, Sourced, resolve_for_cohort
@@ -66,19 +67,44 @@ def _item(i: ResolvedItem, today: date) -> dict:
 
 
 def cohort_options(graph: CircularGraph) -> dict:
-    programmes, patterns = set(), set()
+    """Courses named in the stored circulars, offered as suggestions.
+
+    Only what the circulars mention is listed. Circulars that name no course
+    apply to every student, so any course typed in still gets those.
+    """
+    programmes, branches, patterns, semesters = set(), set(), set(), set()
     for e, _ in graph.events():
         for spec in e.applies_to:
             if spec.programme:
                 programmes.add(spec.programme)
+            if spec.branch:
+                branches.add(spec.branch)
             if spec.pattern:
                 patterns.add(spec.pattern)
-    programmes.update({"B.E.", "B.Com.", "B.Sc.", "B.A.", "M.E.", "MBA"})
-    patterns.update({"2019", "2024"})
+            semesters.update(spec.semesters)
     return {
         "programmes": sorted(programmes),
+        "branches": sorted(branches),
         "patterns": sorted(patterns),
-        "semesters": list(range(1, 11)),
+        "semesters": sorted(semesters),
+        "labels": labels(),
+    }
+
+
+def register_entry(c: Circular) -> dict:
+    """A circular as listed in the register: who it is for and what it changes."""
+    return {
+        **circular_json(c),
+        "topics": sorted({str(e.topic) for e in c.events}),
+        "event_types": sorted({str(e.type) for e in c.events}),
+        "applies_to_all": all(
+            not (s.programme or s.branch or s.pattern or s.semesters)
+            for e in c.events
+            for s in e.applies_to
+        ),
+        "programmes": sorted({s.programme for e in c.events for s in e.applies_to if s.programme}),
+        "supersedes": c.supersedes,
+        "cites": c.cites,
     }
 
 

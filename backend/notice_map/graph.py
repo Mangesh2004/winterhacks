@@ -23,6 +23,20 @@ from .normalize import circular_sort_key
 from .schema import Circular, Event
 
 
+def _circular_label(c: Circular) -> str:
+    if c.number:
+        return c.number
+    if c.issued_on:
+        return f"Notice of {c.issued_on:%d %b %Y}"
+    return c.subject[:40]
+
+
+def _event_label(e: Event) -> str:
+    """A short readable name, e.g. 'Exam schedule rescheduled → 26 Nov'."""
+    text = f"{e.topic.value.replace('_', ' ').capitalize()} {e.type.value.replace('_', ' ')}"
+    return f"{text} → {e.new_date:%d %b}" if e.new_date else text
+
+
 def recency(c: Circular) -> tuple[date, tuple[int, int]]:
     """Order circulars by issue date, then by serial number within the same day."""
     return (c.issued_on or date.min, circular_sort_key(c.number))
@@ -78,12 +92,12 @@ class CircularGraph:
         self._by_key[c.key] = c
         if c.number:
             self._by_number[c.number] = c.key
-        self.g.add_node(f"c:{c.key}", kind="Circular", label=c.number or c.subject[:40])
+        self.g.add_node(f"c:{c.key}", kind="Circular", label=_circular_label(c))
         for e in c.events:
-            self.g.add_node(f"e:{e.id}", kind="Event", label=f"{e.type} {e.topic}")
+            self.g.add_node(f"e:{e.id}", kind="Event", label=_event_label(e))
             self.g.add_edge(f"c:{c.key}", f"e:{e.id}", rel="ANNOUNCES")
             for spec in e.applies_to:
-                self.g.add_node(f"k:{spec.key()}", kind="Cohort", label=spec.key())
+                self.g.add_node(f"k:{spec.key()}", kind="Cohort", label=spec.describe())
                 self.g.add_edge(f"e:{e.id}", f"k:{spec.key()}", rel="APPLIES_TO")
         self._link_references()
 
