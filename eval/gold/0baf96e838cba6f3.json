@@ -1,0 +1,44 @@
+{
+  "sha256": "0baf96e838cba6f334314300f9d8827d9ce57b1157dc6b02b7975392f06a5565",
+  "title": "M.E. Dissertaion 2017 patt winter session 2026 Exam_20261104_0001_04112026",
+  "url": "http://collegecirculars.unipune.ac.in/Important%20Circulars/M.E.%20Dissertaion%202017%20patt%20winter%20session%202026%20Exam_20261104_0001_04112026.pdf",
+  "labelled": "Labelled by Claude (AI) from the page images on 18 Dec 2026. Needs a human spot-check before results are quoted.",
+  "circular_number": null,
+  "reference_number": "परीक्षा/समन्वय/1538",
+  "issued_on": "2026-11-04",
+  "student_relevant": true,
+  "is_fake_warning": false,
+  "supersedes": [],
+  "cites": [],
+  "events": [
+    {
+      "type": "scheduled",
+      "topic": "exam_form",
+      "old_date": null,
+      "new_date": "2026-11-20",
+      "applies_to": [
+        {
+          "programme": "M.E.",
+          "branch": null,
+          "pattern": "2017",
+          "semesters": []
+        }
+      ]
+    },
+    {
+      "type": "scheduled",
+      "topic": "exam_schedule",
+      "old_date": null,
+      "new_date": "2026-12-09",
+      "applies_to": [
+        {
+          "programme": "M.E.",
+          "branch": null,
+          "pattern": "2017",
+          "semesters": []
+        }
+      ]
+    }
+  ],
+  "note_en": "M.E. (2017 pattern) dissertation exams, winter 2026: colleges submit proposals online 16-20 Nov 2026; exams 09-16 Dec 2026 after written exams."
+}

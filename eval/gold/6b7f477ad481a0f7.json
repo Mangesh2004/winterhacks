@@ -1,0 +1,30 @@
+{
+  "sha256": "6b7f477ad481a0f7fb642f89c2c8dc9333c3cc514b760cd4a2ef98c49a65442d",
+  "title": "Sports  Students Special Examination_06112026",
+  "url": "http://collegecirculars.unipune.ac.in/Important%20Circulars/Sports%20%20Students%20Special%20Examination_06112026.pdf",
+  "labelled": "Labelled by Claude (AI) from the page images on 18 Dec 2026. Needs a human spot-check before results are quoted.",
+  "circular_number": "730/2026",
+  "reference_number": "परीक्षा/समन्वय/1344",
+  "issued_on": "2026-10-05",
+  "student_relevant": true,
+  "is_fake_warning": false,
+  "supersedes": [],
+  "cites": [],
+  "events": [
+    {
+      "type": "clarified",
+      "topic": "exam_form",
+      "old_date": null,
+      "new_date": null,
+      "applies_to": [
+        {
+          "programme": null,
+          "branch": null,
+          "pattern": null,
+          "semesters": []
+        }
+      ]
+    }
+  ],
+  "note_en": "Special exams for eligible students (sports, cultural, NSS/NCC, clashes); applications now online via colleges within 10 days of the course's exams ending. Issue date taken from circular 899's reference; page 2 not checked."
+}

@@ -1,0 +1,32 @@
+{
+  "sha256": "2691ae1309091b57bee2b9d76df76deda4cc98eebc3d78b5993618a2a6f3b92d",
+  "title": "परिपत्रक क्र. ८९९-२०२६ _04122026",
+  "url": "http://collegecirculars.unipune.ac.in/Important%20Circulars/%E0%A4%AA%E0%A4%B0%E0%A4%BF%E0%A4%AA%E0%A4%A4%E0%A5%8D%E0%A4%B0%E0%A4%95%20%E0%A4%95%E0%A5%8D%E0%A4%B0.%20%E0%A5%AE%E0%A5%AF%E0%A5%AF-%E0%A5%A8%E0%A5%A6%E0%A5%A8%E0%A5%AC%20_04122026.pdf",
+  "labelled": "Labelled by Claude (AI) from the page images on 18 Dec 2026. Needs a human spot-check before results are quoted.",
+  "circular_number": "899/2026",
+  "reference_number": "परीक्षा/समन्वय/1719",
+  "issued_on": "2026-12-03",
+  "student_relevant": true,
+  "is_fake_warning": false,
+  "supersedes": [],
+  "cites": [
+    "730/2026"
+  ],
+  "events": [
+    {
+      "type": "clarified",
+      "topic": "exam_form",
+      "old_date": null,
+      "new_date": null,
+      "applies_to": [
+        {
+          "programme": null,
+          "branch": null,
+          "pattern": null,
+          "semesters": []
+        }
+      ]
+    }
+  ],
+  "note_en": "Reminder: special-exam applications are online only, within 10 days of the course's last exam day; also open to winter 2026 students hit by timetable clashes."
+}

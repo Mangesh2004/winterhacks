@@ -1,0 +1,32 @@
+{
+  "sha256": "57fc01fd2e638c8ef2cdd5e9c7ea284de1820b525d46a094fcb0315e2c3b8387",
+  "title": "परिपत्रक क्र. ७९३-२०२६_21102026",
+  "url": "http://collegecirculars.unipune.ac.in/Important%20Circulars/%E0%A4%AA%E0%A4%B0%E0%A4%BF%E0%A4%AA%E0%A4%A4%E0%A5%8D%E0%A4%B0%E0%A4%95%20%E0%A4%95%E0%A5%8D%E0%A4%B0.%20%E0%A5%AD%E0%A5%AF%E0%A5%A9-%E0%A5%A8%E0%A5%A6%E0%A5%A8%E0%A5%AC_21102026.pdf",
+  "labelled": "Labelled by Claude (AI) from the page images on 18 Dec 2026. Needs a human spot-check before results are quoted.",
+  "circular_number": "793/2026",
+  "reference_number": "परीक्षा/समन्वय/1447",
+  "issued_on": "2026-10-21",
+  "student_relevant": true,
+  "is_fake_warning": false,
+  "supersedes": [],
+  "cites": [
+    "783/2026"
+  ],
+  "events": [
+    {
+      "type": "rescheduled",
+      "topic": "exam_schedule",
+      "old_date": "2026-10-23",
+      "new_date": "2026-11-01",
+      "applies_to": [
+        {
+          "programme": null,
+          "branch": null,
+          "pattern": null,
+          "semesters": []
+        }
+      ]
+    }
+  ],
+  "note_en": "Exams cancelled on 23.10.2026 to be held on Sunday 01.11.2026 at the originally scheduled times."
+}

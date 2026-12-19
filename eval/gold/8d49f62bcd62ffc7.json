@@ -1,0 +1,42 @@
+{
+  "sha256": "8d49f62bcd62ffc78864db5858ad5f3594f642ac985a870ad0820fe95667cbb8",
+  "title": "Notification for SY BBA (CA) 2024 and 2025 Patt. Sem. III_04122026",
+  "url": "http://collegecirculars.unipune.ac.in/Important%20Circulars/Notification%20for%20SY%20BBA%20%28CA%29%202024%20and%202025%20Patt.%20Sem.%20III_04122026.pdf",
+  "labelled": "Labelled by Claude (AI) from the page images on 18 Dec 2026. Needs a human spot-check before results are quoted.",
+  "circular_number": null,
+  "reference_number": "1717",
+  "issued_on": "2026-12-03",
+  "student_relevant": true,
+  "is_fake_warning": false,
+  "supersedes": [],
+  "cites": [
+    "765/2026"
+  ],
+  "events": [
+    {
+      "type": "clarified",
+      "topic": "exam_schedule",
+      "old_date": null,
+      "new_date": "2026-12-04",
+      "applies_to": [
+        {
+          "programme": "SY BBA(CA)",
+          "branch": null,
+          "pattern": "2024",
+          "semesters": [
+            3
+          ]
+        },
+        {
+          "programme": "SY BBA(CA)",
+          "branch": null,
+          "pattern": "2025",
+          "semesters": [
+            3
+          ]
+        }
+      ]
+    }
+  ],
+  "note_en": "Corrigendum: paper code for Introduction to Cyber Security on 04/12/2026 changes from OE-201-CCA-ICS to OE-204-CDS-T."
+}

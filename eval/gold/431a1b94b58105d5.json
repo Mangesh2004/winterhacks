@@ -1,0 +1,32 @@
+{
+  "sha256": "431a1b94b58105d542bfdf45e6dcaa57f026b14e580d0344a9e24737bd28e6c1",
+  "title": "परिपत्रक क्र. ८४७-२०२६_30102026",
+  "url": "http://collegecirculars.unipune.ac.in/Important%20Circulars/%E0%A4%AA%E0%A4%B0%E0%A4%BF%E0%A4%AA%E0%A4%A4%E0%A5%8D%E0%A4%B0%E0%A4%95%20%E0%A4%95%E0%A5%8D%E0%A4%B0.%20%E0%A5%AE%E0%A5%AA%E0%A5%AD-%E0%A5%A8%E0%A5%A6%E0%A5%A8%E0%A5%AC_30102026.pdf",
+  "labelled": "Labelled by Claude (AI) from the page images on 18 Dec 2026. Needs a human spot-check before results are quoted.",
+  "circular_number": "847/2026",
+  "reference_number": "परीक्षा/समन्वय/1514",
+  "issued_on": "2026-10-30",
+  "student_relevant": true,
+  "is_fake_warning": false,
+  "supersedes": [],
+  "cites": [
+    "783/2026"
+  ],
+  "events": [
+    {
+      "type": "rescheduled",
+      "topic": "exam_schedule",
+      "old_date": "2026-10-31",
+      "new_date": "2026-11-26",
+      "applies_to": [
+        {
+          "programme": null,
+          "branch": null,
+          "pattern": null,
+          "semesters": []
+        }
+      ]
+    }
+  ],
+  "note_en": "All exams on Saturday 31.10.2026 cancelled (President's visit to Nashik for Sinhastha Kumbh flag hoisting) and moved to Thursday 26.11.2026."
+}
