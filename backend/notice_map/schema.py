@@ -74,6 +74,21 @@ class CohortSpec(BaseModel):
             return False
         return True
 
+    def overlaps(self, other: CohortSpec) -> bool:
+        """True if some student could be covered by both specs."""
+        if self.programme and other.programme:
+            if norm_label(self.programme) != norm_label(other.programme):
+                return False
+        if self.branch and other.branch:
+            a, b = norm_label(self.branch), norm_label(other.branch)
+            if a not in b and b not in a:
+                return False
+        if self.pattern and other.pattern and self.pattern != other.pattern:
+            return False
+        if self.semesters and other.semesters and not set(self.semesters) & set(other.semesters):
+            return False
+        return True
+
     def key(self) -> str:
         sems = "-".join(str(s) for s in sorted(self.semesters)) or "*"
         return "|".join(

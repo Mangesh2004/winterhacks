@@ -8,7 +8,6 @@ same day are reported as conflicts instead of being silently resolved.
 
 from __future__ import annotations
 
-from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import date
 
@@ -85,8 +84,8 @@ class CohortMap:
 
 
 def resolve_for_cohort(graph: CircularGraph, cohort: Cohort, today: date) -> CohortMap:
-    groups: dict[tuple[Topic, str | None], list[Sourced]] = defaultdict(list)
-    replaced: dict[tuple[Topic, str | None], list[Sourced]] = defaultdict(list)
+    active: dict[str, Sourced] = {}
+    replaced: dict[str, Sourced] = {}
     warnings: list[Sourced] = []
 
     for event, circular in graph.events():
@@ -95,16 +94,28 @@ def resolve_for_cohort(graph: CircularGraph, cohort: Cohort, today: date) -> Coh
             continue
         if not event.applies(cohort):
             continue
-        newer = graph.superseded_by(circular.key)
-        if newer:
+        if graph.is_superseded(circular.key):
             latest = graph.latest_version(circular.key).latest
-            replaced[(event.topic, event.session)].append(Sourced(event, circular, latest))
-            continue
-        groups[(event.topic, event.session)].append(Sourced(event, circular))
+            replaced[event.id] = Sourced(event, circular, latest)
+        else:
+            active[event.id] = Sourced(event, circular)
 
     items: list[ResolvedItem] = []
-    for (topic, session), entries in groups.items():
+    # Events linked by UPDATES edges are about the same thing (e.g. one exam day
+    # that was scheduled, cancelled and then re-held); resolve each group alone.
+    for group in graph.event_groups(set(active) | set(replaced)):
+        entries = [active[i] for i in group if i in active]
+        gone = sorted(
+            (replaced[i] for i in group if i in replaced), key=lambda s: recency(s.circular)
+        )
+        if not entries:
+            # Every circular in the group was replaced by one that does not
+            # mention this cohort: keep it visible as history only.
+            last = gone[-1].event
+            items.append(ResolvedItem(last.topic, last.session, current=[], history=gone))
+            continue
         entries.sort(key=lambda s: recency(s.circular))
+        topic, session = entries[-1].event.topic, entries[-1].event.session
         # "Current" means issued on the latest day. Serial numbers are not trusted
         # to order circulars within one day: a later serial is usually later, but
         # without an explicit SUPERSEDES we refuse to guess.
@@ -122,15 +133,9 @@ def resolve_for_cohort(graph: CircularGraph, cohort: Cohort, today: date) -> Coh
                 conflicts, current = current, []
 
         newest_circular = (current or conflicts)[0].circular
-        history = [Sourced(s.event, s.circular, newest_circular) for s in older]
-        history += replaced.pop((topic, session), [])
+        history = [Sourced(s.event, s.circular, newest_circular) for s in older] + gone
         history.sort(key=lambda s: recency(s.circular))
         items.append(ResolvedItem(topic, session, current, history, conflicts))
-
-    # Topics where every circular was explicitly replaced but the replacement
-    # does not mention this cohort: keep them visible as history only.
-    for (topic, session), entries in replaced.items():
-        items.append(ResolvedItem(topic, session, current=[], history=entries))
 
     warnings.sort(key=lambda s: recency(s.circular))
     items.sort(key=lambda i: (str(i.topic), i.session or ""))
