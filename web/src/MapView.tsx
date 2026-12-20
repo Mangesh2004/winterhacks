@@ -108,7 +108,41 @@ function Trail({ item, labels }: { item: MapItem; labels: Labels }) {
   )
 }
 
+// Most pressing first: disagreements, then what is still ahead, then the rest.
+const ORDER: Record<Status, number> = {
+  conflict: 0,
+  upcoming: 1,
+  open: 1,
+  cancelled: 2,
+  no_date: 3,
+  past: 4,
+  closed: 4,
+}
+
+function Entry({ item, labels, i }: { item: MapItem; labels: Labels; i: number }) {
+  return (
+    <article className={`entry tone-${TONE[item.status]}`} style={{ '--i': i } as React.CSSProperties}>
+      <header className="entry-head">
+        <h3>{labels.topics[item.topic] ?? item.topic}</h3>
+        <span className={`stamp small tone-${TONE[item.status]}`}>{labels.statuses[item.status]}</span>
+      </header>
+      {item.conflicts.length > 0 && (
+        <p className="disagree">These circulars say different things. Ask your college before you act.</p>
+      )}
+      <div className={item.conflicts.length ? 'facts split' : 'facts'}>
+        {[...item.current, ...item.conflicts].map((f) => (
+          <FactRow f={f} labels={labels} key={f.fact_id} />
+        ))}
+      </div>
+      <Trail item={item} labels={labels} />
+    </article>
+  )
+}
+
 export function MapView({ map, labels }: { map: CohortMap; labels: Labels }) {
+  const ranked = [...map.items].sort((a, b) => ORDER[a.status] - ORDER[b.status])
+  const main = ranked.filter((i) => i.topic !== 'other')
+  const rest = ranked.filter((i) => i.topic === 'other')
   return (
     <div className="map">
       {map.fake_warnings.map((w) => (
@@ -145,27 +179,21 @@ export function MapView({ map, labels }: { map: CohortMap; labels: Labels }) {
         </div>
       )}
 
-      {map.items.map((item, i) => (
-        <article
-          className={`entry tone-${TONE[item.status]}`}
-          key={`${item.topic}-${item.session}-${i}`}
-          style={{ '--i': i } as React.CSSProperties}
-        >
-          <header className="entry-head">
-            <h3>{labels.topics[item.topic] ?? item.topic}</h3>
-            <span className={`stamp small tone-${TONE[item.status]}`}>{labels.statuses[item.status]}</span>
-          </header>
-          {item.conflicts.length > 0 && (
-            <p className="disagree">These circulars say different things. Ask your college before you act.</p>
-          )}
-          <div className={item.conflicts.length ? 'facts split' : 'facts'}>
-            {[...item.current, ...item.conflicts].map((f) => (
-              <FactRow f={f} labels={labels} key={f.fact_id} />
-            ))}
-          </div>
-          <Trail item={item} labels={labels} />
-        </article>
+      {main.map((item, i) => (
+        <Entry item={item} labels={labels} i={i} key={`${item.topic}-${item.session}-${i}`} />
       ))}
+
+      {rest.length > 0 && (
+        <details className="more">
+          <summary>
+            {labels.topics.other ?? 'Other notices'} <span className="mono">({rest.length})</span>
+            <span className="quiet"> · mostly letters to colleges</span>
+          </summary>
+          {rest.map((item, i) => (
+            <Entry item={item} labels={labels} i={i} key={`other-${item.session}-${i}`} />
+          ))}
+        </details>
+      )}
     </div>
   )
 }

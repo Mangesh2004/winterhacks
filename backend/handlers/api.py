@@ -46,9 +46,9 @@ def handler(event, context):
     if _source is None:
         _source = S3Snapshot()
     if _models is None and USE_MODELS:
-        from notice_map.llm import BedrockModels
+        from notice_map.llm import make_models
 
-        _models = BedrockModels()
+        _models = make_models()
 
     http = event.get("requestContext", {}).get("http", {})
     raw = event.get("body")

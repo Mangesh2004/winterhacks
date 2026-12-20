@@ -313,6 +313,9 @@ s { text-decoration-color: var(--red); text-decoration-thickness: 2px; }
 .todo ul { margin: 0; padding-left: 22px; }
 .todo li::marker { content: '☐  '; }
 
+.more { margin-top: 18px; }
+.more > summary { cursor: pointer; font-family: var(--serif); font-size: 1.2rem; padding: 10px 0; border-top: 3px double var(--ink); }
+.more > summary .quiet { font-family: var(--sans); }
 .empty { padding: 28px 0; font-size: 1.05rem; }
 .empty p { margin: 0 0 4px; }
 

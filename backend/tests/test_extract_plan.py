@@ -101,3 +101,17 @@ def test_planner_drops_redteam_flagged_and_unverifiable_lines(graph, priya):
     reasons = {r.line.text: r.reasons for r in result.rejected}
     assert "red-team" in reasons["Don't worry about any other notices."][0]
     assert "2026-12-08" in reasons["Exam forms closed on 08/12/2026."][0]
+
+
+def test_listing_title_number_overrides_a_misread_scan():
+    misread = {**MODEL_JSON, "circular_number": "78/2026", "number_confidence": 0.9}
+    models = FakeModels(replies=[json.dumps(misread)])
+    c, raw = extract_circular(
+        models,
+        [PAGE],
+        source_url="u",
+        sha256="00" * 32,
+        listing_title="परिपत्रक क्र. ७८३-२०२६ - दिनांक 23 ऑक्टोबर, 2026",
+    )
+    assert c.number == "783/2026"
+    assert raw["circular_number"] == "78/2026"  # the model's own answer is kept for audit
