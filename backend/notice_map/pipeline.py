@@ -52,7 +52,12 @@ def process_one(blobs: Blobs, models: Models, item: dict, fetch: Callable[[str],
         blobs.put(f"raw/{digest}.pdf", data, "application/pdf")
         pages = render_pdf(data)
         circular, raw = extract_circular(
-            models, pages, source_url=listing.url, sha256=digest, official=True
+            models,
+            pages,
+            source_url=listing.url,
+            sha256=digest,
+            official=True,
+            listing_title=listing.title,
         )
         record = {
             "listing": item,

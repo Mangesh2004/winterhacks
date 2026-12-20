@@ -104,6 +104,21 @@ def circular_number(text: str | None) -> str | None:
     return f"{int(m[1])}/{m[2]}"
 
 
+_LISTED_NO = re.compile(r"(?:परिपत्रक|circular)\s*(?:क्र\.?|no\.?|number)?\s*[:.]?\s*", re.IGNORECASE)
+
+
+def listing_number(title: str | None) -> str | None:
+    """The circular number in a listing title such as 'परिपत्रक क्र. ७८३-२०२६ - ...'.
+
+    Only a number right after the word circular counts, so titles like
+    'AISHE 2025-2026' or a trailing upload date are not mistaken for one.
+    """
+    if not title:
+        return None
+    m = _LISTED_NO.search(title)
+    return circular_number(title[m.end() : m.end() + 20]) if m else None
+
+
 def circular_sort_key(number: str | None) -> tuple[int, int]:
     """(year, serial) for a normalised circular number, for ordering within a day."""
     if not number or "/" not in number:

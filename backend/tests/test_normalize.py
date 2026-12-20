@@ -60,3 +60,14 @@ def test_strip_dates_hides_date_parts_from_number_matching():
 
 def test_norm_label():
     assert norm_label("B.E.") == norm_label("BE") == "be"
+
+
+def test_listing_number_reads_only_a_number_after_the_word_circular():
+    from notice_map.normalize import listing_number
+
+    assert listing_number("परिपत्रक क्र. ७८३-२०२६ - दिनांक 23 ऑक्टोबर, 2026") == "783/2026"
+    assert listing_number("परिपत्रक क्र. ८९९-२०२६ _04122026") == "899/2026"
+    assert listing_number("Circular No. 296/2026") == "296/2026"
+    assert listing_number("AISHE 2025-2026 Date ExtensionLetter_Final_10122026") is None
+    assert listing_number("Circular_428_23.11.2026_23112026") is None
+    assert listing_number(None) is None

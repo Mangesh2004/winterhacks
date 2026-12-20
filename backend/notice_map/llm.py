@@ -2,8 +2,9 @@
 
 ``BedrockModels`` calls Amazon Bedrock (Nova for text and vision, Titan for
 embeddings) in us-east-1, in-Region, with no cross-Region inference profile.
-``OpenRouterModels`` calls the same Amazon Nova Lite model (or another vision
-model) through OpenRouter, for accounts whose Bedrock quotas are still zero.
+``OpenRouterModels`` calls a vision model through OpenRouter (default Claude
+Haiku 5.5, which read the Marathi scans far better than Nova Lite in our test),
+for accounts whose Bedrock quotas are still zero.
 ``FakeModels`` returns scripted replies so tests and local development run
 without AWS.
 
@@ -27,7 +28,7 @@ VISION_MODEL = os.environ.get("VISION_MODEL_ID", "amazon.nova-lite-v1:0")
 EMBED_MODEL = os.environ.get("EMBED_MODEL_ID", "amazon.titan-embed-text-v2:0")
 EMBED_DIMENSIONS = 512
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
-OPENROUTER_MODEL = os.environ.get("OPENROUTER_MODEL", "amazon/nova-lite-v1")
+OPENROUTER_MODEL = os.environ.get("OPENROUTER_MODEL", "anthropic/claude-haiku-5.5")
 
 
 @dataclass
@@ -99,7 +100,7 @@ class OpenRouterModels:
                 {"role": "system", "content": system},
                 {"role": "user", "content": content},
             ],
-            "max_tokens": 2000,
+            "max_tokens": 4000,
             "temperature": 0,
             "usage": {"include": True},
         }

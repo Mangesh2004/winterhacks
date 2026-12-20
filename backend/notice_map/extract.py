@@ -11,7 +11,7 @@ from datetime import date
 from importlib import resources
 
 from .llm import Models, parse_json_reply
-from .normalize import ascii_digits, circular_number, norm_label, parse_date
+from .normalize import ascii_digits, circular_number, listing_number, norm_label, parse_date
 from .render import RenderedPage
 from .schema import Circular, CohortSpec, Event, EventType, Topic
 
@@ -145,8 +145,13 @@ def extract_circular(
     source_url: str | None = None,
     sha256: str | None = None,
     official: bool = True,
+    listing_title: str | None = None,
 ) -> tuple[Circular, dict]:
-    """Returns the validated circular and the raw model JSON (kept for audit)."""
+    """Returns the validated circular and the raw model JSON (kept for audit).
+
+    When the university's listing title names a circular number, code trusts it
+    over the model's reading of the scan (Devanagari digits are often misread).
+    """
     hints = "\n\n".join(
         f"[page {p.number} text layer, may be garbled]\n{p.text_layer[:1500]}"
         for p in pages
@@ -157,5 +162,12 @@ def extract_circular(
         text += "\n\nText layer hints (use only if they agree with the image):\n" + hints
     reply = models.complete(PROMPT, text, images=[p.png for p in pages])
     data = parse_json_reply(reply)
-    circular = from_model_json(data, pages, source_url=source_url, sha256=sha256, official=official)
+    checked = dict(data)
+    listed = listing_number(listing_title)
+    if listed and circular_number(data.get("circular_number")) != listed:
+        checked["circular_number"] = listed
+        checked["number_confidence"] = 1.0
+    circular = from_model_json(
+        checked, pages, source_url=source_url, sha256=sha256, official=official
+    )
     return circular, data
