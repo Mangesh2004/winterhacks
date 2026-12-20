@@ -71,6 +71,26 @@ def _same_event(a: Event, b: Event) -> bool:
     return a.topic == b.topic and (a.session == b.session or not a.session or not b.session)
 
 
+def _best_match(fe: Event, events: list[Event]) -> Event | None:
+    """The official event a claim is about.
+
+    One circular can announce several changes to the same topic (exams on a
+    date cancelled, then moved), so prefer the one with the same action, then
+    the same original date, then one that gives a new date.
+    """
+    same = [oe for oe in events if _same_event(fe, oe)]
+    if not same:
+        return None
+    return max(
+        same,
+        key=lambda oe: (
+            oe.type == fe.type,
+            bool(fe.old_date) and oe.old_date == fe.old_date,
+            oe.new_date is not None,
+        ),
+    )
+
+
 def compare(forward: Circular, official: Circular) -> list[FieldDiff]:
     """Field-by-field differences between a forward and the official circular."""
     # Only material facts count: dates and actions. Subject wording is not
@@ -79,7 +99,7 @@ def compare(forward: Circular, official: Circular) -> list[FieldDiff]:
     if forward.issued_on and official.issued_on and forward.issued_on != official.issued_on:
         diffs.append(FieldDiff("circular date", _fmt(forward.issued_on), _fmt(official.issued_on)))
     for fe in forward.events:
-        match = next((oe for oe in official.events if _same_event(fe, oe)), None)
+        match = _best_match(fe, official.events)
         if match is None:
             diffs.append(FieldDiff(f"claim: {fe.description}", fe.description, None))
             continue

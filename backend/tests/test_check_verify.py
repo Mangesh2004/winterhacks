@@ -154,3 +154,42 @@ def test_reworded_or_translated_subject_alone_is_not_an_edit(graph):
         ],
     )
     assert check_forward(graph, f, NOW).verdict == Verdict.MATCH
+
+
+def test_claim_is_compared_with_the_matching_event_of_a_multi_event_circular():
+    from notice_map.check import compare
+
+    official = make(
+        "847-2026",
+        "847/2026",
+        date(2026, 10, 30),
+        "Exams of 31.10.2026 cancelled and moved",
+        [
+            ev("o1", EventType.CANCELLED, Topic.EXAM_SCHEDULE, old=date(2026, 10, 31)),
+            ev(
+                "o2",
+                EventType.RESCHEDULED,
+                Topic.EXAM_SCHEDULE,
+                new=date(2026, 11, 26),
+                old=date(2026, 10, 31),
+            ),
+        ],
+    )
+    forward = make(
+        "forward",
+        "847/2026",
+        date(2026, 10, 30),
+        "",
+        [
+            ev(
+                "f1",
+                EventType.RESCHEDULED,
+                Topic.EXAM_SCHEDULE,
+                new=date(2026, 11, 11),
+                old=date(2026, 10, 31),
+            )
+        ],
+        is_official=False,
+    )
+    diffs = compare(forward, official)
+    assert [(d.forward, d.official) for d in diffs] == [("11 Nov 2026", "26 Nov 2026")]
