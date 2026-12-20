@@ -23,9 +23,9 @@ def list_new(event, context):
 
 
 def process_one(event, context):
-    from notice_map.llm import BedrockModels
+    from notice_map.llm import make_models
 
-    models = BedrockModels()
+    models = make_models()
     result = pipeline.process_one(S3Blobs(BUCKET), models, event, fetch)
     result["usage"] = vars(models.usage)
     return result

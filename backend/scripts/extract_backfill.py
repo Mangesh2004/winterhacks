@@ -1,4 +1,4 @@
-"""Run Bedrock extraction over every downloaded circular (needs AWS credentials).
+"""Run model extraction over every downloaded circular (Bedrock or OpenRouter, see llm.py).
 
 Usage (from backend/):
     python scripts/extract_backfill.py            # all circulars not yet extracted
@@ -13,7 +13,7 @@ import json
 from pathlib import Path
 
 from notice_map.extract import extract_circular
-from notice_map.llm import BedrockModels
+from notice_map.llm import make_models
 from notice_map.render import render_pdf
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -29,7 +29,7 @@ def main() -> None:
     todo = [m for m in manifest if not (OUT / f"{m['sha256']}.json").exists()]
     if args.limit:
         todo = todo[: args.limit]
-    models = BedrockModels()
+    models = make_models()
     for m in todo:
         pages = render_pdf((RAW / f"{m['sha256']}.pdf").read_bytes())
         circular, raw = extract_circular(
@@ -41,7 +41,10 @@ def main() -> None:
         )
         print(f"{circular.number or '-':>10}  {len(circular.events)} event(s)  {m['title'][:60]}")
     u = models.usage
-    print(f"calls={u.calls} input_tokens={u.input_tokens} output_tokens={u.output_tokens}")
+    print(
+        f"calls={u.calls} input_tokens={u.input_tokens} "
+        f"output_tokens={u.output_tokens} cost_usd={u.cost_usd:.4f}"
+    )
 
 
 if __name__ == "__main__":

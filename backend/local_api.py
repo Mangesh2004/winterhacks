@@ -20,10 +20,10 @@ app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173"], allo
 
 store = LocalStore()
 models = None
-if os.environ.get("USE_BEDROCK") == "1":
-    from notice_map.llm import BedrockModels
+if os.environ.get("USE_MODELS") == "1" or os.environ.get("USE_BEDROCK") == "1":
+    from notice_map.llm import make_models
 
-    models = BedrockModels()
+    models = make_models()
 
 
 @app.api_route("/api/{path:path}", methods=["GET", "POST"])

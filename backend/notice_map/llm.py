@@ -2,14 +2,22 @@
 
 ``BedrockModels`` calls Amazon Bedrock (Nova for text and vision, Titan for
 embeddings) in us-east-1, in-Region, with no cross-Region inference profile.
+``OpenRouterModels`` calls the same Amazon Nova Lite model (or another vision
+model) through OpenRouter, for accounts whose Bedrock quotas are still zero.
 ``FakeModels`` returns scripted replies so tests and local development run
 without AWS.
+
+``make_models()`` picks one from the environment: ``MODEL_PROVIDER`` is
+``bedrock`` or ``openrouter``; when unset, OpenRouter is used if
+``OPENROUTER_API_KEY`` is set, otherwise Bedrock.
 """
 
 from __future__ import annotations
 
+import base64
 import json
 import os
+import urllib.request
 from dataclasses import dataclass, field
 from typing import Protocol
 
@@ -18,6 +26,8 @@ TEXT_MODEL = os.environ.get("TEXT_MODEL_ID", "amazon.nova-lite-v1:0")
 VISION_MODEL = os.environ.get("VISION_MODEL_ID", "amazon.nova-lite-v1:0")
 EMBED_MODEL = os.environ.get("EMBED_MODEL_ID", "amazon.titan-embed-text-v2:0")
 EMBED_DIMENSIONS = 512
+OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
+OPENROUTER_MODEL = os.environ.get("OPENROUTER_MODEL", "amazon/nova-lite-v1")
 
 
 @dataclass
@@ -25,6 +35,7 @@ class Usage:
     input_tokens: int = 0
     output_tokens: int = 0
     calls: int = 0
+    cost_usd: float = 0.0
 
     def add(self, other: dict) -> None:
         self.input_tokens += other.get("inputTokens", 0)
@@ -67,6 +78,71 @@ class BedrockModels:
         response = self.client.invoke_model(modelId=EMBED_MODEL, body=body)
         self.usage.calls += 1
         return json.loads(response["body"].read())["embedding"]
+
+
+class OpenRouterModels:
+    """OpenAI-compatible chat completions on OpenRouter, with images as data URLs."""
+
+    def __init__(self, api_key: str | None = None, model: str = OPENROUTER_MODEL) -> None:
+        self.api_key = api_key or os.environ["OPENROUTER_API_KEY"]
+        self.model = model
+        self.usage = Usage()
+
+    def request_body(self, system: str, text: str, images: list[bytes] | None) -> dict:
+        content: list[dict] = [{"type": "text", "text": text}]
+        for png in images or []:
+            url = "data:image/png;base64," + base64.b64encode(png).decode("ascii")
+            content.append({"type": "image_url", "image_url": {"url": url}})
+        return {
+            "model": self.model,
+            "messages": [
+                {"role": "system", "content": system},
+                {"role": "user", "content": content},
+            ],
+            "max_tokens": 2000,
+            "temperature": 0,
+            "usage": {"include": True},
+        }
+
+    def complete(self, system: str, text: str, images: list[bytes] | None = None) -> str:
+        req = urllib.request.Request(
+            OPENROUTER_URL,
+            data=json.dumps(self.request_body(system, text, images)).encode("utf-8"),
+            headers={
+                "Authorization": f"Bearer {self.api_key}",
+                "Content-Type": "application/json",
+                "X-Title": "Notice Map (unofficial)",
+            },
+        )
+        with urllib.request.urlopen(req, timeout=120) as resp:
+            data = json.loads(resp.read())
+        if "error" in data:
+            raise RuntimeError(f"OpenRouter error: {data['error']}")
+        self.record(data.get("usage") or {})
+        return data["choices"][0]["message"]["content"]
+
+    def record(self, usage: dict) -> None:
+        self.usage.add(
+            {
+                "inputTokens": usage.get("prompt_tokens", 0),
+                "outputTokens": usage.get("completion_tokens", 0),
+            }
+        )
+        self.usage.cost_usd += float(usage.get("cost") or 0)
+
+    def embed(self, text: str) -> list[float]:
+        raise NotImplementedError("Embeddings are not used; matching is done in code.")
+
+
+def make_models() -> Models:
+    provider = os.environ.get("MODEL_PROVIDER") or (
+        "openrouter" if os.environ.get("OPENROUTER_API_KEY") else "bedrock"
+    )
+    if provider == "openrouter":
+        return OpenRouterModels()
+    if provider == "bedrock":
+        return BedrockModels()
+    raise ValueError(f"Unknown MODEL_PROVIDER {provider!r}")
 
 
 @dataclass
