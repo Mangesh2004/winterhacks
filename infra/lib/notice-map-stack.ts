@@ -10,11 +10,14 @@ import {
   aws_apigatewayv2 as apigw,
   aws_apigatewayv2_integrations as integrations,
   aws_budgets as budgets,
+  aws_cloudfront as cloudfront,
+  aws_cloudfront_origins as origins,
   aws_iam as iam,
   aws_lambda as lambda,
   aws_logs as logs,
   aws_neptunegraph as neptunegraph,
   aws_s3 as s3,
+  aws_s3_deployment as s3deploy,
   aws_scheduler as scheduler,
   aws_scheduler_targets as schedulerTargets,
   aws_stepfunctions as sfn,
@@ -24,6 +27,10 @@ import type { Construct } from 'constructs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const LAMBDA_CODE = resolve(here, '../../backend/build/lambda')
+const WEB_DIST = resolve(here, '../../web/dist')
+// Created by hand with `aws ssm put-parameter --type SecureString`, so the key
+// never appears in code or in the CloudFormation template.
+const OPENROUTER_KEY_PARAM = '/notice-map/openrouter-api-key'
 
 const TEXT_MODEL = 'amazon.nova-lite-v1:0'
 const EMBED_MODEL = 'amazon.titan-embed-text-v2:0'
@@ -39,6 +46,9 @@ export class NoticeMapStack extends Stack {
 
     if (!existsSync(LAMBDA_CODE)) {
       throw new Error('Lambda code missing: run `python scripts/build_lambda.py` in backend/ first.')
+    }
+    if (!existsSync(WEB_DIST)) {
+      throw new Error('Web build missing: run `npm run build` in web/ first.')
     }
 
     // ---- Storage: original PDFs, extractions and the graph snapshot -------
@@ -72,6 +82,10 @@ export class NoticeMapStack extends Stack {
       TEXT_MODEL_ID: TEXT_MODEL,
       VISION_MODEL_ID: TEXT_MODEL,
       EMBED_MODEL_ID: EMBED_MODEL,
+      // Bedrock quotas on this new account are zero, so models are reached
+      // through OpenRouter (see backend/notice_map/llm.py).
+      MODEL_PROVIDER: 'openrouter',
+      OPENROUTER_KEY_PARAM,
       OWNER_EMAIL: props.ownerEmail,
       ...(graph ? { NEPTUNE_GRAPH_ID: graph.attrGraphId } : {}),
     }
@@ -111,6 +125,12 @@ export class NoticeMapStack extends Stack {
     })
     apiFn.addToRolePolicy(bedrock)
     processFn.addToRolePolicy(bedrock)
+    const readKey = new iam.PolicyStatement({
+      actions: ['ssm:GetParameter'],
+      resources: [`arn:aws:ssm:${this.region}:${this.account}:parameter${OPENROUTER_KEY_PARAM}`],
+    })
+    apiFn.addToRolePolicy(readKey)
+    processFn.addToRolePolicy(readKey)
 
     if (props.ownerEmail) {
       alertFn.addToRolePolicy(
@@ -213,6 +233,40 @@ export class NoticeMapStack extends Stack {
       })
     }
 
+    // ---- Website: static files on S3, /api/* forwarded to the HTTP API -----
+    const site = new s3.Bucket(this, 'Site', {
+      blockPublicAccess: s3.BlockPublicAccess.BLOCK_ALL,
+      enforceSSL: true,
+      encryption: s3.BucketEncryption.S3_MANAGED,
+      removalPolicy: RemovalPolicy.DESTROY,
+      autoDeleteObjects: true,
+    })
+    const apiDomain = `${api.apiId}.execute-api.${this.region}.amazonaws.com`
+    const cdn = new cloudfront.Distribution(this, 'Cdn', {
+      comment: 'Notice Map (unofficial)',
+      defaultRootObject: 'index.html',
+      priceClass: cloudfront.PriceClass.PRICE_CLASS_200, // includes India edge locations
+      defaultBehavior: {
+        origin: origins.S3BucketOrigin.withOriginAccessControl(site),
+        viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
+      },
+      additionalBehaviors: {
+        '/api/*': {
+          origin: new origins.HttpOrigin(apiDomain),
+          viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.HTTPS_ONLY,
+          allowedMethods: cloudfront.AllowedMethods.ALLOW_ALL,
+          cachePolicy: cloudfront.CachePolicy.CACHING_DISABLED,
+          originRequestPolicy: cloudfront.OriginRequestPolicy.ALL_VIEWER_EXCEPT_HOST_HEADER,
+        },
+      },
+    })
+    new s3deploy.BucketDeployment(this, 'SiteFiles', {
+      sources: [s3deploy.Source.asset(WEB_DIST)],
+      destinationBucket: site,
+      distribution: cdn,
+    })
+
+    new CfnOutput(this, 'SiteUrl', { value: `https://${cdn.distributionDomainName}` })
     new CfnOutput(this, 'ApiUrl', { value: api.apiEndpoint })
     new CfnOutput(this, 'DataBucket', { value: bucket.bucketName })
     new CfnOutput(this, 'IngestStateMachine', { value: ingest.stateMachineArn })

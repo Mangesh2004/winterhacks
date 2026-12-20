@@ -135,12 +135,23 @@ class OpenRouterModels:
         raise NotImplementedError("Embeddings are not used; matching is done in code.")
 
 
+def _openrouter_key() -> str:
+    """From OPENROUTER_API_KEY, or on AWS from an encrypted SSM parameter."""
+    if key := os.environ.get("OPENROUTER_API_KEY"):
+        return key
+    name = os.environ["OPENROUTER_KEY_PARAM"]
+    import boto3
+
+    ssm = boto3.client("ssm")
+    return ssm.get_parameter(Name=name, WithDecryption=True)["Parameter"]["Value"]
+
+
 def make_models() -> Models:
     provider = os.environ.get("MODEL_PROVIDER") or (
         "openrouter" if os.environ.get("OPENROUTER_API_KEY") else "bedrock"
     )
     if provider == "openrouter":
-        return OpenRouterModels()
+        return OpenRouterModels(api_key=_openrouter_key())
     if provider == "bedrock":
         return BedrockModels()
     raise ValueError(f"Unknown MODEL_PROVIDER {provider!r}")
