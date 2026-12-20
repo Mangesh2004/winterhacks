@@ -118,7 +118,7 @@ function Answer({ result, labels }: { result: CheckResult; labels: Labels }) {
   const tone = TONE[result.verdict]
   return (
     <div className="answer">
-      <div className={`stamp big tone-${tone} thunk`} role="status">
+      <div className={`verdict tone-${tone}`} role="status">
         {labels.verdicts[result.verdict]}
       </div>
       <p className="answer-msg">{result.message}</p>

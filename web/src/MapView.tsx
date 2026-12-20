@@ -27,14 +27,13 @@ function SourceLine({ f, lead = 'From' }: { f: Fact; lead?: string }) {
   )
 }
 
-function Leaf({ iso, struck }: { iso: string; struck?: boolean }) {
+function When({ iso }: { iso: string | null }) {
+  if (!iso) return <p className="when none">No date given</p>
   const p = dateParts(iso)
   return (
-    <div className={struck ? 'leaf struck' : 'leaf'} aria-label={formatDate(iso)}>
-      <span className="leaf-month">{p.month}</span>
-      <span className="leaf-day">{p.day}</span>
-      <span className="leaf-year">{p.weekday.slice(0, 3)} · {p.year}</span>
-    </div>
+    <p className="when">
+      {formatDate(iso)} <span>{p.weekday}</span>
+    </p>
   )
 }
 
@@ -42,7 +41,7 @@ function FactRow({ f, labels }: { f: Fact; labels: Labels }) {
   const kind = labels.event_types[f.type] ?? f.type
   return (
     <div className="fact">
-      {f.new_date ? <Leaf iso={f.new_date} /> : <div className="leaf blank">no date</div>}
+      <When iso={f.new_date} />
       <div className="fact-text">
         <p className="fact-kind">
           {kind}
@@ -124,7 +123,7 @@ function Entry({ item, labels, i }: { item: MapItem; labels: Labels; i: number }
     <article className={`entry tone-${TONE[item.status]}`} style={{ '--i': i } as React.CSSProperties}>
       <header className="entry-head">
         <h3>{labels.topics[item.topic] ?? item.topic}</h3>
-        <span className={`stamp small tone-${TONE[item.status]}`}>{labels.statuses[item.status]}</span>
+        <span className={`status tone-${TONE[item.status]}`}>{labels.statuses[item.status]}</span>
       </header>
       {item.conflicts.length > 0 && (
         <p className="disagree">These circulars say different things. Ask your college before you act.</p>
@@ -147,7 +146,6 @@ export function MapView({ map, labels }: { map: CohortMap; labels: Labels }) {
     <div className="map">
       {map.fake_warnings.map((w) => (
         <aside className="alarm" key={w.fact_id}>
-          <span className="stamp tone-red alarm-stamp">Warning</span>
           <div>
             <p className="alarm-title">The university has warned about a fake circular</p>
             <p>{w.description}</p>

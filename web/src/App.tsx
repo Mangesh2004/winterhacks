@@ -40,20 +40,11 @@ export default function App() {
   return (
     <div className="desk">
       <header className="masthead">
-        <div>
-          <p className="kicker">Unofficial · for students of Savitribai Phule Pune University</p>
-          <h1>
-            Notice <span>Map</span>
-          </h1>
-          <p className="lede">
-            What the university's circulars change for your course. Every line points back to the
-            official PDF it came from.
-          </p>
-        </div>
-        <div className="stamp mast-stamp" aria-label="Unofficial, not issued by the university">
-          Unofficial
-          <small>not issued by SPPU</small>
-        </div>
+        <h1>Notice Map</h1>
+        <p className="lede">
+          What SPPU circulars change for your course, with a link to each official PDF.
+        </p>
+        <p className="note">Unofficial student project. Not issued by or affiliated with the university.</p>
       </header>
 
       <p className="ticker" aria-live="polite">
@@ -66,7 +57,7 @@ export default function App() {
             </span>
             {newest && (
               <span>
-                newest <b className="mono">{newest.number ?? 'notice'}</b> of {formatDate(newest.issued_on)}
+                newest dated <b>{formatDate(newest.issued_on)}</b>
               </span>
             )}
             <span className={`source-tag ${options.data_source}`}>
